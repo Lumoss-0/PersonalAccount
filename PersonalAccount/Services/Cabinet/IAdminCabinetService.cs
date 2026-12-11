@@ -7,4 +7,6 @@ public interface IAdminCabinetService
     Task<List<AccountModel>> GetAllStudentAccountsAsync();
     Task<List<StudentProfileModel>> GetAllStudentProfilesAsync();
     Task<List<GroupModel>> GetAllGroupsAsync();
+    Task<bool> IsEmailConfirmedAsync(int accountId);
+    Task ConfirmStudentEmailAsync(int accountId);
 }

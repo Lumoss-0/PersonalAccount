@@ -18,17 +18,36 @@ public class AdminCabinetController(IAdminCabinetService cabinetService) : Contr
             .ToDictionary(group => group.Id);
         var studentProfiles = await cabinetService.GetAllStudentProfilesAsync();
 
-        return View(new AdminCabinetViewModel
+        var students = new List<AdminCabinetStudentViewModel>();
+        foreach (var studentProfile in studentProfiles)
         {
-            Students = studentProfiles.Select(studentProfile => new AdminCabinetStudentViewModel
+            if (!accounts.TryGetValue(studentProfile.AccountId, out var account))
+                continue;
+
+            students.Add(new AdminCabinetStudentViewModel
             {
+                AccountId = studentProfile.AccountId,
                 FullName = studentProfile.FullName,
                 GroupName = studentProfile.GroupId == null
                     ? "Без группы"
                     : groups[studentProfile.GroupId.Value].Name,
                 PhotoUrl = studentProfile.PhotoUrl?.ToString(),
-                Email = accounts[studentProfile.AccountId].Email
-            }).ToList()
+                Email = account.Email,
+                IsEmailConfirmed = await cabinetService.IsEmailConfirmedAsync(studentProfile.AccountId)
+            });
+        }
+
+        return View(new AdminCabinetViewModel
+        {
+            Students = students
         });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmStudentEmail(int id)
+    {
+        await cabinetService.ConfirmStudentEmailAsync(id);
+        return RedirectToAction("Index");
     }
 }
