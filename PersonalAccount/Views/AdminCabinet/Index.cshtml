@@ -18,8 +18,24 @@
 
                 <main class="card-body">
                     <p class="text-start fw-bold">@student.GroupName</p>
-                    <div class="d-flex gap-2">
-                        <span class="text-start text-primary nav-link" href="@student.Email">@student.Email</span>
+                    <div class="d-flex flex-column gap-2">
+                        <span class="text-start text-primary">@student.Email</span>
+                        @if (student.IsEmailConfirmed)
+                        {
+                            <div>
+                                <span class="badge bg-success">Почта подтверждена</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="badge bg-warning text-dark">Почта не подтверждена</span>
+                                <form method="post" asp-action="ConfirmStudentEmail">
+                                    <input type="hidden" name="id" value="@student.AccountId"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Подтвердить почту</button>
+                                </form>
+                            </div>
+                        }
                     </div>
                 </main>
             </div>
