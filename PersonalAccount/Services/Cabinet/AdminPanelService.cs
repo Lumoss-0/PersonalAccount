@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
+using PersonalAccount.Constants;
 using PersonalAccount.Models;
 using PersonalAccount.Repositories;
 using PersonalAccount.Types;
@@ -12,6 +13,7 @@ public class AdminPanelService(
     ITeacherProfileRepo teacherProfileRepo,
     ITeacherGroupDisciplineRepo teacherGroupDisciplineRepo,
     IGroupRepo groupRepo,
+    IDisciplineRepo disciplineRepo,
     IPasswordHasher<AccountModel> hasher
 ) : IAdminPanelService
 {
@@ -24,6 +26,42 @@ public class AdminPanelService(
     public async Task<List<TeacherProfileModel>> GetAllTeacherProfilesAsync() => await teacherProfileRepo.GetAllAsync();
 
     public async Task<List<GroupModel>> GetAllGroupsAsync() => await groupRepo.GetAllAsync();
+
+    public async Task<List<DisciplineModel>> GetAllDisciplinesAsync() => await disciplineRepo.GetAllAsync();
+
+    public async Task AddGroupAsync(string name, string description = "", Uri? imageUrl = null) =>
+        await groupRepo.AddAsync(new GroupModel
+        {
+            Name = name,
+            Description = description,
+            ImageUrl = imageUrl
+        });
+
+    public async Task AddDisciplineAsync(string name) =>
+        await disciplineRepo.AddAsync(new DisciplineModel
+        {
+            Name = name
+        });
+
+    public async Task ChangeStudentGroupAsync(int studentAccountId, int groupId) =>
+        await studentProfileRepo.UpdateGroupByAccountIdAsync(studentAccountId, groupId);
+
+    public async Task DeleteGroupAsync(int groupId)
+    {
+        if (groupId == GroupConstants.NoGroup.Id)
+            return;
+
+        await groupRepo.RemoveByIdAsync(groupId);
+    }
+
+    public async Task DeleteDisciplineAsync(int disciplineId) =>
+        await disciplineRepo.RemoveByIdAsync(disciplineId);
+
+    public async Task DeleteStudentAsync(int accountId) =>
+        await accountRepo.RemoveByIdAsync(accountId);
+
+    public async Task DeleteTeacherAsync(int accountId) =>
+        await accountRepo.RemoveByIdAsync(accountId);
 
     public async Task<bool> CheckEmailUniqueAsync(string email)
     {

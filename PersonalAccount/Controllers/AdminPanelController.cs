@@ -20,8 +20,9 @@ public class AdminPanelController(
     {
         var accounts = (await panelService.GetAllAccountsAsync(AccountRoles.Student | AccountRoles.Teacher))
             .ToDictionary(account => account.Id);
-        var groups = (await panelService.GetAllGroupsAsync())
-            .ToDictionary(group => group.Id);
+        var groupList = await panelService.GetAllGroupsAsync();
+        var groups = groupList.ToDictionary(group => group.Id);
+        var disciplines = await panelService.GetAllDisciplinesAsync();
         var studentProfiles = await panelService.GetAllStudentProfilesAsync();
         var teacherProfiles = await panelService.GetAllTeacherProfilesAsync();
 
@@ -29,6 +30,8 @@ public class AdminPanelController(
         {
             Students = studentProfiles.Select(studentProfile => new AdminPanelStudentViewModel
             {
+                AccountId = studentProfile.AccountId,
+                GroupId = studentProfile.GroupId,
                 FullName = studentProfile.FullName,
                 GroupName = groups[studentProfile.GroupId].Name,
                 PhotoUrl = studentProfile.PhotoUrl?.ToString(),
@@ -40,6 +43,18 @@ public class AdminPanelController(
                 FullName = teacherProfile.FullName,
                 PhotoUrl = teacherProfile.PhotoUrl?.ToString(),
                 Email = accounts[teacherProfile.AccountId].Email
+            }).ToList(),
+            Groups = groupList.Select(group => new AdminPanelGroupViewModel
+            {
+                Id = group.Id,
+                Name = group.Name,
+                Description = group.Description,
+                ImageUrl = group.ImageUrl?.ToString()
+            }).ToList(),
+            Disciplines = disciplines.Select(discipline => new AdminPanelDisciplineViewModel
+            {
+                Id = discipline.Id,
+                Name = discipline.Name
             }).ToList()
         });
     }
@@ -153,5 +168,81 @@ public class AdminPanelController(
     {
         await panelService.RemoveTeacherGroupDiscipline(teacherAccountId, disciplineId, groupId);
         return RedirectToAction("EditTeacher", new { teacherAccountId });
+    }
+
+    [HttpGet]
+    public IActionResult AddGroup() => View(new AddGroupViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddGroup(AddGroupViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        Uri? imageUrl = null;
+        if (!string.IsNullOrWhiteSpace(model.ImageUrl))
+        {
+            if (!Uri.TryCreate(model.ImageUrl, UriKind.Absolute, out imageUrl))
+            {
+                ModelState.AddModelError(nameof(model.ImageUrl), "Введите корректную ссылку на изображение");
+                return View(model);
+            }
+        }
+
+        await panelService.AddGroupAsync(model.Name, model.Description ?? string.Empty, imageUrl);
+        return RedirectToAction("Index");
+    }
+
+    [HttpGet]
+    public IActionResult AddDiscipline() => View(new AddDisciplineViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddDiscipline(AddDisciplineViewModel model)
+    {
+        if (!ModelState.IsValid) return View(model);
+
+        await panelService.AddDisciplineAsync(model.Name);
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStudentGroup(int studentAccountId, int groupId)
+    {
+        await panelService.ChangeStudentGroupAsync(studentAccountId, groupId);
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteGroup(int id)
+    {
+        await panelService.DeleteGroupAsync(id);
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteDiscipline(int id)
+    {
+        await panelService.DeleteDisciplineAsync(id);
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteStudent(int accountId)
+    {
+        await panelService.DeleteStudentAsync(accountId);
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteTeacher(int accountId)
+    {
+        await panelService.DeleteTeacherAsync(accountId);
+        return RedirectToAction("Index");
     }
 }

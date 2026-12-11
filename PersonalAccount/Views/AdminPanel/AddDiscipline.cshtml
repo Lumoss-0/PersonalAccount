@@ -1,0 +1,29 @@
+@model AddDisciplineViewModel
+
+@{
+    ViewData["Title"] = "Добавление дисциплины";
+}
+
+<div class="container d-flex align-content-center justify-content-center">
+    <div class="card w-50">
+        <header class="card-header">
+            <h1 class="text-center">
+                Добавление новой дисциплины
+            </h1>
+        </header>
+        <form class="card-body" method="post">
+            <div class="alert alert-danger" asp-validation-summary="ModelOnly"></div>
+
+            <div class="mb-3">
+                <label class="form-label" asp-for="Name"></label>
+                <input class="form-control" asp-for="Name" autocomplete="off"/>
+                <span class="text-danger small" asp-validation-for="Name"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary w-100" type="submit">Добавить</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
